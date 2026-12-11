@@ -7,5 +7,5 @@
 #
 # Both values must include https:// (or http://).
 
-rend=https://MYDEPLOYEDRENDERSITE.onrender.com
-dest=https://videoplayer-ebon.vercel.app
+rend=https://vidprox.onrender.com
+dest=https://www.instagram.com
