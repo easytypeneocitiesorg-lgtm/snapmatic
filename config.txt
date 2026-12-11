@@ -8,4 +8,4 @@
 # Both values must include https:// (or http://).
 
 rend=https://vidprox.onrender.com
-dest=https://www.instagram.com
+dest=https://www.tiktok.com
