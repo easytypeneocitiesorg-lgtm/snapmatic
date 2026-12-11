@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxied page</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+  iframe { display: block; width: 100vw; height: 100vh; border: 0; }
+  #note {
+    position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
+    color: #8b9bb0; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-align: center; white-space: pre-wrap;
+  }
+  #note:empty { display: none; }
+</style>
+</head>
+<body>
+<!-- Configuration lives in config.txt next to this file:
+       rend=https://YOUR-PROXY.onrender.com
+       dest=https://example.com
+     The page reads it on load and points the iframe at <rend>/proxy?url=<encoded dest>. -->
+<iframe id="view" title="Proxied page"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allowfullscreen></iframe>
+<div id="note"></div>
+
+<script>
+(function () {
+  var frame = document.getElementById('view');
+  var note = document.getElementById('note');
+
+  function fail(message) {
+    note.textContent = message;
+  }
+
+  function parseConfig(text) {
+    var config = {};
+    text.split(/\r?\n/).forEach(function (line) {
+      var trimmed = line.trim();
+      if (!trimmed || trimmed.charAt(0) === '#') return;
+
+      var split = trimmed.indexOf('=');
+      if (split === -1) return;
+
+      var key = trimmed.slice(0, split).trim().toLowerCase();
+      var value = trimmed.slice(split + 1).trim();
+
+      if (value.length > 1 &&
+          ((value.charAt(0) === '"' && value.slice(-1) === '"') ||
+           (value.charAt(0) === "'" && value.slice(-1) === "'"))) {
+        value = value.slice(1, -1).trim();
+      }
+
+      if (key) config[key] = value;
+    });
+    return config;
+  }
+
+  function buildProxyUrl(proxyBase, destination) {
+    var base = proxyBase.replace(/\/+$/, '');
+    return base + '/proxy?url=' + encodeURIComponent(destination);
+  }
+
+  fetch('config.txt', { cache: 'no-store' })
+    .then(function (response) {
+      if (!response.ok) throw new Error('config.txt could not be loaded (HTTP ' + response.status + ').');
+      return response.text();
+    })
+    .then(function (text) {
+      var config = parseConfig(text);
+
+      if (!config.rend || !config.dest) {
+        throw new Error('config.txt must contain both lines:\nrend=https://...\ndest=https://...');
+      }
+
+      if (!/^https?:\/\//i.test(config.rend)) {
+        throw new Error('config.txt: "rend" must start with https://');
+      }
+      if (!/^https?:\/\//i.test(config.dest)) {
+        throw new Error('config.txt: "dest" must start with https://');
+      }
+
+      frame.src = buildProxyUrl(config.rend, config.dest);
+    })
+    .catch(function (error) {
+      fail(error.message);
+    });
+})();
+</script>
+</body>
+</html>

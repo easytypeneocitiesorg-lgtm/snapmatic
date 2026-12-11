@@ -1,0 +1,11 @@
+# Proxy configuration
+# ---------------------------------------------------------------------------
+# Edit the two lines below, save, then reload the page.
+#
+# rend = the public URL of your deployed Render proxy (no trailing slash needed)
+# dest = the website you want to display, proxied through that server
+#
+# Both values must include https:// (or http://).
+
+rend=https://MYDEPLOYEDRENDERSITE.onrender.com
+dest=https://videoplayer-ebon.vercel.app
